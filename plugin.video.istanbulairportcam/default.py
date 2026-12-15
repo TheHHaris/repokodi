@@ -430,7 +430,8 @@ def play_ibb(handle, cam, path):
 
         return
 
-    playlist_url = f"{BASE}/{path}"
+    camera_id = cam.removeprefix("ibb_")
+    playlist_url = f"{PROXY_ROOT}/live/{camera_id}/index.m3u8"
 
     log(f"Playing IBB camera: {cam}")
 
