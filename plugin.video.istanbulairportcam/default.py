@@ -19,7 +19,9 @@ M3U8_RE = re.compile(
 )
 
 # --- IBB cameras ---
-BASE = "https://kamerayayin.ibb.istanbul/turistikcam"
+PROXY_KEY = "04f44e801f26e284dcd0591a7d285ed7c885c4a782b4eb78f24bfe57a607a70e"
+
+BASE = f"https://istanbulcam.devisax.com/{PROXY_KEY}/turistikcam"
 
 IBB_CAMS = {
     "ibb_eminonu": f"{BASE}/eminonu.stream/playlist.m3u8",
@@ -128,36 +130,6 @@ def get_airport_stream_url():
     return extract_m3u8(html)
 
 
-def get_ibb_chunklist_url(playlist_url):
-    """
-    IBB playlist radi preko curl-like requesta.
-    Prvo uzmemo playlist.m3u8, iz njega izvucemo chunklist_w*.m3u8,
-    pa Kodi pustamo direktno na chunklist.
-    """
-    headers = {
-        "User-Agent": "curl/8.19.0",
-        "Accept": "*/*"
-    }
-
-    xbmc.log(f"[{ADDON_NAME}] Fetching IBB playlist: {playlist_url}", xbmc.LOGINFO)
-
-    req = urllib.request.Request(playlist_url, headers=headers)
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        txt = resp.read().decode("utf-8", "ignore")
-
-    xbmc.log(f"[{ADDON_NAME}] IBB PLAYLIST CONTENT: {txt}", xbmc.LOGINFO)
-
-    for line in txt.splitlines():
-        line = line.strip()
-        if line and not line.startswith("#"):
-            chunklist_url = urllib.parse.urljoin(playlist_url, line)
-            xbmc.log(f"[{ADDON_NAME}] IBB CHUNKLIST URL: {chunklist_url}", xbmc.LOGINFO)
-            return chunklist_url
-
-    xbmc.log(f"[{ADDON_NAME}] IBB chunklist not found, fallback to playlist", xbmc.LOGWARNING)
-    return playlist_url
-
-
 def list_root():
     handle = int(sys.argv[1])
     xbmcplugin.setPluginCategory(handle, ADDON_NAME)
@@ -189,28 +161,20 @@ def list_root():
 def play(cam):
     handle = int(sys.argv[1])
 
-    # IBB cams
+    # IBB cameras - Verunix reverse proxy
     if cam in IBB_CAMS:
         playlist_url = IBB_CAMS[cam]
 
-        try:
-            chunklist_url = get_ibb_chunklist_url(playlist_url)
-        except Exception as e:
-            xbmc.log(f"[{ADDON_NAME}] IBB playlist error: {e}", xbmc.LOGERROR)
-            chunklist_url = playlist_url
-
-        headers = (
-            "User-Agent=curl/8.19.0"
-            "&Accept=*/*"
-            "&Referer=" + urllib.parse.quote(playlist_url, safe="")
+        xbmc.log(
+            f"[{ADDON_NAME}] Playing IBB camera: {cam}",
+            xbmc.LOGINFO
         )
 
-        final_url = chunklist_url + "|" + headers
-        xbmc.log(f"[{ADDON_NAME}] IBB FINAL URL: {final_url}", xbmc.LOGINFO)
-
-        li = xbmcgui.ListItem(path=final_url)
+        li = xbmcgui.ListItem(path=playlist_url)
         li.setProperty("IsPlayable", "true")
         li.setMimeType("application/vnd.apple.mpegurl")
+        li.setContentLookup(False)
+
         xbmcplugin.setResolvedUrl(handle, True, li)
         return
 
