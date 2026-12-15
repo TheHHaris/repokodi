@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.istanbulairportcam"
-       name="Istanbul Airport Live Cam"
-       version="1.0.0"
+<addon id="plugin.video.istanbulcams"
+       name="Istanbul Live Cams"
+       version="2.0.0"
        provider-name="Haris">
+
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -12,8 +13,9 @@
   </extension>
 
   <extension point="xbmc.addon.metadata">
-    <summary>Istanbul Airport live camera (auto-refresh token)</summary>
-    <description>Fetches the current HLS URL from the player page every time you press Play, so expiring tokens are handled automatically.</description>
+    <summary lang="en_GB">Istanbul Airport and City Live Cameras</summary>
+    <description lang="en_GB">Watch live cameras from Istanbul Airport and Istanbul city. Features automatic camera discovery, dynamic camera catalog, secure HTTPS streaming, local catalog caching and automatic airport stream token refresh.</description>
     <platform>all</platform>
   </extension>
+
 </addon>
